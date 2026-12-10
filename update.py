@@ -1,5 +1,5 @@
 """Fetch the newest IMD national bulletin for Kaani, write data.json, push if changed."""
-import io, json, re, subprocess, sys, urllib.request
+import io, json, re, subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from pypdf import PdfReader
@@ -9,8 +9,8 @@ PAGE = "https://mausam.imd.gov.in/responsive/cycloneinformation.php"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    return urllib.request.urlopen(req, timeout=60).read()
+    return subprocess.run(["/usr/bin/curl", "-fsSL", "--max-time", "60", "-A", "Mozilla/5.0", url],
+                          check=True, capture_output=True).stdout
 
 def main():
     if datetime.now(IST) > datetime(2026, 12, 15, tzinfo=IST):
