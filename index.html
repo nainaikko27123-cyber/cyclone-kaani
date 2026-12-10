@@ -23,7 +23,7 @@ th{cursor:pointer}button{background:#24374f;color:#fff;border:0;border-radius:6p
 
 <div class="grid">
 <div class="card"><div class="small">Most wind right now</div><div class="big" id="topW">…</div><div id="topWi"></div></div>
-<div class="card"><div class="small">Most rain right now</div><div class="big" id="topR">…</div><div id="topRi"></div></div>
+<div class="card"><div class="small">Most rain right now</div><div class="big" id="topR">…</div><div id="topRi"></div><div id="topR24" class="small"></div></div>
 <div class="card"><div class="small">Storm centre now (estimated)</div><div class="big" id="dist">…</div><div id="pos"></div></div>
 </div>
 
@@ -50,8 +50,8 @@ let map,layer,storm;
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 function at(t){const p=storm.track;for(let i=1;i<p.length;i++){const a=Date.parse(p[i-1].t),b=Date.parse(p[i].t);if(t>=a&&t<=b){const f=(t-a)/(b-a);return[p[i-1].lat+f*(p[i].lat-p[i-1].lat),p[i-1].lon+f*(p[i].lon-p[i-1].lon)]}}return null}
 function eta(){const p=storm.track,X=73.2;for(let i=1;i<p.length;i++)if(p[i-1].lon>=X&&p[i].lon<=X){const f=(p[i-1].lon-X)/(p[i-1].lon-p[i].lon);return Date.parse(p[i-1].t)+f*(Date.parse(p[i].t)-Date.parse(p[i-1].t))}return null}
-function tick(){if(!storm)return;const e=eta(),now=Date.now();
- if(e){$('eta').textContent='About '+fmt(Math.round(e/36e5)*36e5);const m=Math.floor((e-now)/6e4);
+function tick(){if(!storm)return;const raw=eta(),e=raw&&Math.round(raw/36e5)*36e5,now=Date.now();
+ if(e){$('eta').textContent='About '+fmt(e);const m=Math.floor((e-now)/6e4);
   $('count').textContent=m>0?`in ${Math.floor(m/60)}h ${m%60}m`:'Estimated time has passed. Stay alert until officials give the all-clear.'}
  else{$('eta').textContent='See latest bulletin';$('count').textContent=''}
  const c=at(now);if(c){$('dist').textContent=Math.round(km(c[0],c[1],4.175,73.509)/10)*10+' km';$('pos').textContent=`from Malé · ${c[0].toFixed(1)}°N ${c[1].toFixed(1)}°E`}
@@ -60,7 +60,7 @@ async function loadStorm(){try{storm=await(await fetch('data.json?'+Date.now()))
  $('crossing').innerHTML='';const q=document.createElement('p');q.textContent=storm.crossing?`IMD: expected to ${storm.crossing}.`:'';$('crossing').append(q);
  const age=(Date.now()-Date.parse(storm.issued))/36e5;
  $('src').innerHTML=`IMD National Bulletin No. ${+storm.bulletin}, issued ${fmt(storm.issued)} (Maldives time). <a href="${encodeURI(storm.url)}">Read it</a>.`+(age>9?' <b style="color:#ff8080">⚠ This bulletin is more than 9 hours old. Check IMD / Maldives Met for newer information.</b>':'');
- if(!map){map=L.map('map').setView([3,73.8],6);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map)}
+ if(!map){map=L.map('map',{fadeAnimation:false}).setView([3,73.5],6);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map)}
  if(layer)layer.remove();layer=L.layerGroup().addTo(map);
  L.polyline(storm.track.map(p=>[p.lat,p.lon]),{color:'#e63946'}).addTo(layer);
  storm.track.forEach(p=>L.circleMarker([p.lat,p.lon],{radius:6,color:'#e63946',fillOpacity:.8}).bindTooltip(`${fmt(p.t)}<br>${p.wind} km/h, gusts ${p.gust}<br>${p.cat}`).addTo(layer));
@@ -76,6 +76,7 @@ async function loadWx(){try{
  const w=[...isl].sort((a,b)=>b.w-a.w)[0],r=[...isl].sort((a,b)=>b.r-a.r||b.d-a.d)[0];
  $('topW').textContent=w.n;$('topWi').textContent=`${Math.round(w.w)} km/h, gusts ${Math.round(w.g)}`;
  $('topR').textContent=r.r>0?r.n:'No rain';$('topRi').textContent=r.r>0?`${r.r.toFixed(1)} mm per hour`:'';
+ const h=[...isl].sort((a,b)=>b.d-a.d)[0];$('topR24').textContent=`Most in next 24h: ${h.n}, about ${Math.round(h.d)} mm`;
  $('wt').textContent='Updated '+fmt(Date.now())+'.';draw()}
  catch{$('wt').textContent='⚠ Could not update island data; retrying.'}}
 document.querySelectorAll('th[data-k]').forEach(h=>h.onclick=()=>{sortK=h.dataset.k;draw()});
