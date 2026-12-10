@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyclone Kaani Tracker · Maldives (unofficial)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1420;color:#e8eef6;font:15px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:12px}h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0 0 8px}
+.card{background:#142234;border-radius:12px;padding:14px;margin:12px 0}
+.warn{background:#7a1f1f}.small{font-size:13px;color:#a9bacd}.warn .small{color:#ffdcdc}
+.big{font-size:32px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.grid .card{margin:0}a{color:#7cc4ff}iframe,#map{width:100%;height:420px;border:0;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 4px;border-bottom:1px solid #24374f;text-align:right}td:first-child,th:first-child{text-align:left}
+th{cursor:pointer}button{background:#24374f;color:#fff;border:0;border-radius:6px;padding:6px 12px;margin:0 6px 8px 0;cursor:pointer}
+</style></head><body><main>
+<h1>🌀 Cyclone Kaani Tracker — Maldives</h1>
+<div class="card warn"><b>Unofficial tracker.</b> Follow warnings from the <a href="https://meteorology.gov.mv/" style="color:#fff">Maldives Meteorological Service</a> and NDMA first.
+<div class="small">Emergency: Police <b>119</b> · Fire &amp; Rescue <b>118</b> · NDMA <b>115</b> · Coast Guard <b>191</b></div></div>
+
+<div class="card"><h2>Estimated arrival (storm centre crossing)</h2>
+<div class="big" id="eta">…</div><div id="count" class="big" style="color:#ffd166"></div>
+<div id="crossing"></div>
+<div class="small">Our estimate is read from IMD's forecast track and can shift by hours. Strong wind, heavy rain and rough sea start well before the centre arrives. <b>Do not wait for this time to get ready.</b></div></div>
+
+<div class="grid">
+<div class="card"><div class="small">Most wind right now</div><div class="big" id="topW">…</div><div id="topWi"></div></div>
+<div class="card"><div class="small">Most rain right now</div><div class="big" id="topR">…</div><div id="topRi"></div></div>
+<div class="card"><div class="small">Storm centre now (estimated)</div><div class="big" id="dist">…</div><div id="pos"></div></div>
+</div>
+
+<div class="card"><h2>IMD forecast track</h2><div id="map"></div><div class="small" id="src"></div></div>
+
+<div class="card"><h2>Live Windy map</h2><button data-o="wind">Wind</button><button data-o="rain">Rain</button><button data-o="satellite">Satellite</button>
+<iframe id="windy" title="Windy map" loading="lazy"></iframe>
+<p><a href="https://zoom.earth/maps/satellite/#view=2.5,73.5,5z" target="_blank" rel="noopener">Open Zoom Earth live satellite ↗</a></p></div>
+
+<div class="card"><h2>Islands: wind and rain</h2><div class="small">Computer model estimates from <a href="https://open-meteo.com/">Open-Meteo</a>, not weather-station readings. Tap a column to sort. <span id="wt"></span></div>
+<table><thead><tr><th>Island</th><th data-k="w">Wind km/h</th><th data-k="g">Gust</th><th data-k="r">Rain mm/h</th><th data-k="d">Next 24h mm</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+<div class="card small">Sources: <a href="https://mausam.imd.gov.in/responsive/cycloneinformation.php">India Meteorological Department</a> (track and timing) · <a href="https://meteorology.gov.mv/">Maldives Meteorological Service</a> (official local warnings) · <a href="https://www.windy.com/?2.5,73.5,6">Windy</a> · <a href="https://zoom.earth/">Zoom Earth</a> · Open-Meteo (island numbers).</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id), TZ='Indian/Maldives';
+const fmt=t=>new Date(t).toLocaleString('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
+const ISL=[["Hanimaadhoo",6.744,73.17],["Kulhudhuffushi",6.622,73.07],["Funadhoo",6.151,73.29],["Manadhoo",5.767,73.41],["Ungoofaaru",5.668,73.03],["Naifaru",5.444,73.366],["Eydhafushi",5.103,73.07],["Thulusdhoo",4.374,73.65],["Malé",4.175,73.509],["Rasdhoo",4.263,72.99],["Mahibadhoo",3.757,72.969],["Felidhoo",3.472,73.547],["Muli",2.919,73.581],["Nilandhoo",3.058,72.89],["Kudahuvadhoo",2.671,72.894],["Veymandoo",2.188,73.095],["Thinadhoo (Thaa/Vilufushi)",2.505,73.31],["Fonadhoo",1.832,73.503],["Gan (Laamu)",1.917,73.543],["Villingili",0.756,73.435],["Thinadhoo",0.53,72.998],["Fuvahmulah",-0.298,73.424],["Hithadhoo (Addu)",-0.6,73.083]];
+ISL.splice(ISL.findIndex(i=>i[0].startsWith("Thinadhoo (")),1,["Vilufushi",2.505,73.31]);
+
+// storm
+let map,layer,storm;
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function at(t){const p=storm.track;for(let i=1;i<p.length;i++){const a=Date.parse(p[i-1].t),b=Date.parse(p[i].t);if(t>=a&&t<=b){const f=(t-a)/(b-a);return[p[i-1].lat+f*(p[i].lat-p[i-1].lat),p[i-1].lon+f*(p[i].lon-p[i-1].lon)]}}return null}
+function eta(){const p=storm.track,X=73.2;for(let i=1;i<p.length;i++)if(p[i-1].lon>=X&&p[i].lon<=X){const f=(p[i-1].lon-X)/(p[i-1].lon-p[i].lon);return Date.parse(p[i-1].t)+f*(Date.parse(p[i].t)-Date.parse(p[i-1].t))}return null}
+function tick(){if(!storm)return;const e=eta(),now=Date.now();
+ if(e){$('eta').textContent='About '+fmt(Math.round(e/36e5)*36e5);const m=Math.floor((e-now)/6e4);
+  $('count').textContent=m>0?`in ${Math.floor(m/60)}h ${m%60}m`:'Estimated time has passed. Stay alert until officials give the all-clear.'}
+ else{$('eta').textContent='See latest bulletin';$('count').textContent=''}
+ const c=at(now);if(c){$('dist').textContent=Math.round(km(c[0],c[1],4.175,73.509)/10)*10+' km';$('pos').textContent=`from Malé · ${c[0].toFixed(1)}°N ${c[1].toFixed(1)}°E`}
+ else{$('dist').textContent='—';$('pos').textContent='No current position in this bulletin'}}
+async function loadStorm(){try{storm=await(await fetch('data.json?'+Date.now())).json()}catch{return}
+ $('crossing').innerHTML='';const q=document.createElement('p');q.textContent=storm.crossing?`IMD: expected to ${storm.crossing}.`:'';$('crossing').append(q);
+ const age=(Date.now()-Date.parse(storm.issued))/36e5;
+ $('src').innerHTML=`IMD National Bulletin No. ${+storm.bulletin}, issued ${fmt(storm.issued)} (Maldives time). <a href="${encodeURI(storm.url)}">Read it</a>.`+(age>9?' <b style="color:#ff8080">⚠ This bulletin is more than 9 hours old. Check IMD / Maldives Met for newer information.</b>':'');
+ if(!map){map=L.map('map').setView([3,73.8],6);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map)}
+ if(layer)layer.remove();layer=L.layerGroup().addTo(map);
+ L.polyline(storm.track.map(p=>[p.lat,p.lon]),{color:'#e63946'}).addTo(layer);
+ storm.track.forEach(p=>L.circleMarker([p.lat,p.lon],{radius:6,color:'#e63946',fillOpacity:.8}).bindTooltip(`${fmt(p.t)}<br>${p.wind} km/h, gusts ${p.gust}<br>${p.cat}`).addTo(layer));
+ L.circleMarker([4.175,73.509],{radius:5,color:'#1d4ed8'}).bindTooltip('Malé',{permanent:true}).addTo(layer);tick()}
+
+// islands
+let isl=[],sortK='w';
+function draw(){const s=[...isl].sort((a,b)=>b[sortK]-a[sortK]);$('rows').innerHTML=s.map(x=>`<tr><td>${x.n}</td><td>${Math.round(x.w)}</td><td>${Math.round(x.g)}</td><td>${x.r.toFixed(1)}</td><td>${Math.round(x.d)}</td></tr>`).join('')}
+async function loadWx(){try{
+ const u=`https://api.open-meteo.com/v1/forecast?latitude=${ISL.map(i=>i[1])}&longitude=${ISL.map(i=>i[2])}&current=wind_speed_10m,wind_gusts_10m,precipitation&hourly=precipitation&forecast_hours=24&timezone=GMT`;
+ const j=await(await fetch(u)).json();
+ isl=j.map((o,k)=>({n:ISL[k][0],w:o.current.wind_speed_10m,g:o.current.wind_gusts_10m,r:o.current.precipitation*3600/o.current.interval,d:o.hourly.precipitation.reduce((a,b)=>a+(b||0),0)}));
+ const w=[...isl].sort((a,b)=>b.w-a.w)[0],r=[...isl].sort((a,b)=>b.r-a.r||b.d-a.d)[0];
+ $('topW').textContent=w.n;$('topWi').textContent=`${Math.round(w.w)} km/h, gusts ${Math.round(w.g)}`;
+ $('topR').textContent=r.r>0?r.n:'No rain';$('topRi').textContent=r.r>0?`${r.r.toFixed(1)} mm per hour`:'';
+ $('wt').textContent='Updated '+fmt(Date.now())+'.';draw()}
+ catch{$('wt').textContent='⚠ Could not update island data; retrying.'}}
+document.querySelectorAll('th[data-k]').forEach(h=>h.onclick=()=>{sortK=h.dataset.k;draw()});
+const windy=o=>$('windy').src=`https://embed.windy.com/embed2.html?lat=3&lon=73.5&zoom=5&level=surface&overlay=${o}&product=ecmwf&metricWind=km%2Fh&marker=true`;
+document.querySelectorAll('button[data-o]').forEach(b=>b.onclick=()=>windy(b.dataset.o));windy('wind');
+loadStorm();loadWx();setInterval(loadStorm,3e5);setInterval(loadWx,6e5);setInterval(tick,3e4);
+</script></body></html>
