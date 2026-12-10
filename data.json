@@ -1,37 +1,13 @@
 {
- "bulletin": "20",
- "url": "https://mausam.imd.gov.in/backend/assets/cyclone_pdf/20__National_Bulletin_No_20-10Dec2026_0230IST.pdf",
- "issued": "2026-12-10T03:30:00+05:30",
- "crossing": "cross Maldives between latitude 1.5\u00b0N & 3.0\u00b0N during morning to noon of 11th December, as a Severe Cyclonic Storm with maximum sustained wind speed of 110-120 kmph gusting to 130 kmph",
+ "bulletin": "25",
+ "url": "https://mausam.imd.gov.in/backend/assets/cyclone_pdf/25__National_Bulletin_No_25-10Dec2026_1730IST.pdf",
+ "issued": "2026-12-10T20:45:00+05:30",
+ "crossing": "cross Maldives between latitude 1.5\u00b0N & 3.0\u00b0N, close to Kadhdhoo during early hours to forenoon of 11th December, as a Severe Cyclonic Storm with maximum sustained wind speed of 110-120 kmph gusting to 130 kmph",
  "track": [
   {
-   "t": "2026-12-10T02:30:00+05:30",
-   "lat": 1.3,
-   "lon": 77.1,
-   "wind": "95-105",
-   "gust": 115,
-   "cat": "Severe Cyclonic Storm"
-  },
-  {
-   "t": "2026-12-10T05:30:00+05:30",
-   "lat": 1.2,
-   "lon": 76.7,
-   "wind": "100-110",
-   "gust": 120,
-   "cat": "Severe Cyclonic Storm"
-  },
-  {
-   "t": "2026-12-10T11:30:00+05:30",
-   "lat": 1.4,
-   "lon": 75.9,
-   "wind": "105-115",
-   "gust": 125,
-   "cat": "Severe Cyclonic Storm"
-  },
-  {
    "t": "2026-12-10T17:30:00+05:30",
-   "lat": 1.6,
-   "lon": 75.1,
+   "lat": 1.7,
+   "lon": 74.5,
    "wind": "110-120",
    "gust": 130,
    "cat": "Severe Cyclonic Storm"
@@ -39,55 +15,63 @@
   {
    "t": "2026-12-10T23:30:00+05:30",
    "lat": 1.8,
-   "lon": 74.2,
+   "lon": 73.8,
    "wind": "110-120",
    "gust": 130,
+   "cat": "Severe Cyclonic Storm"
+  },
+  {
+   "t": "2026-12-11T05:30:00+05:30",
+   "lat": 1.9,
+   "lon": 73.0,
+   "wind": "105-115",
+   "gust": 125,
    "cat": "Severe Cyclonic Storm"
   },
   {
    "t": "2026-12-11T11:30:00+05:30",
-   "lat": 2.0,
-   "lon": 72.9,
-   "wind": "110-120",
-   "gust": 130,
+   "lat": 2.1,
+   "lon": 72.2,
+   "wind": "100-110",
+   "gust": 120,
    "cat": "Severe Cyclonic Storm"
   },
   {
-   "t": "2026-12-11T23:30:00+05:30",
+   "t": "2026-12-11T17:30:00+05:30",
    "lat": 2.2,
-   "lon": 71.4,
-   "wind": "90-100",
-   "gust": 110,
-   "cat": "Severe Cyclonic Storm"
-  },
-  {
-   "t": "2026-12-12T11:30:00+05:30",
-   "lat": 2.5,
-   "lon": 70.0,
-   "wind": "70-80",
-   "gust": 90,
+   "lon": 71.5,
+   "wind": "80-90",
+   "gust": 100,
    "cat": "Cyclonic Storm"
   },
   {
-   "t": "2026-12-12T23:30:00+05:30",
-   "lat": 2.8,
-   "lon": 68.5,
+   "t": "2026-12-12T05:30:00+05:30",
+   "lat": 2.5,
+   "lon": 69.9,
    "wind": "60-70",
    "gust": 80,
    "cat": "Cyclonic Storm"
   },
   {
-   "t": "2026-12-13T11:30:00+05:30",
-   "lat": 3.0,
-   "lon": 67.0,
+   "t": "2026-12-12T17:30:00+05:30",
+   "lat": 2.7,
+   "lon": 68.4,
+   "wind": "50-60",
+   "gust": 70,
+   "cat": "Deep Depression"
+  },
+  {
+   "t": "2026-12-13T05:30:00+05:30",
+   "lat": 2.9,
+   "lon": 66.9,
    "wind": "40-50",
    "gust": 60,
    "cat": "Depression"
   },
   {
-   "t": "2026-12-13T23:30:00+05:30",
-   "lat": 3.0,
-   "lon": 65.5,
+   "t": "2026-12-13T17:30:00+05:30",
+   "lat": 3.1,
+   "lon": 65.4,
    "wind": "25-35",
    "gust": 45,
    "cat": "Well Marked Low Pressure Area"
