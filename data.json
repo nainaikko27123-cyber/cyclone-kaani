@@ -1,20 +1,12 @@
 {
- "bulletin": "39",
- "url": "https://mausam.imd.gov.in/backend/assets/cyclone_pdf/39__National_Bulletin_No_39-12Dec2026_1730IST.pdf",
- "issued": "2026-12-12T20:45:00+05:30",
+ "bulletin": "40",
+ "url": "https://mausam.imd.gov.in/backend/assets/cyclone_pdf/40__National_Bulletin_No_40-12Dec2026_1730IST.pdf",
+ "issued": "2026-12-12T01:45:00+05:30",
  "crossing": null,
  "track": [
   {
-   "t": "2026-12-12T17:30:00+05:30",
-   "lat": 3.2,
-   "lon": 69.1,
-   "wind": "35-45",
-   "gust": 55,
-   "cat": "Depression"
-  },
-  {
    "t": "2026-12-12T23:30:00+05:30",
-   "lat": 3.5,
+   "lat": 3.4,
    "lon": 68.6,
    "wind": "35-45",
    "gust": 55,
